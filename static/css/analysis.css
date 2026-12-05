@@ -118,8 +118,7 @@
 .chart-reading details { margin-top: .45rem; font-size: .87rem; }
 .chart-reading summary { cursor: pointer; }
 .chart-reading details p { margin-top: .35rem; }
-#animations .visualization-card { padding-top: 1.2rem; border-top: 1px solid var(--hairline); }
-#animations .chart-scope { margin-block: .4rem .8rem; font-variant-numeric: tabular-nums; }
+.playback-frame { display: block; width: 100%; height: clamp(25rem,37vw,34rem); border: 0; background: white; }
 @media (max-width: 650px) {
     .chart-metadata { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
     .chart-art { padding: .45rem .15rem; }

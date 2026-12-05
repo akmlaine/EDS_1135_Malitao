@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · Corby effluent archive</title>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');</script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 400 1rem/1.45 system-ui,sans-serif; color: #183650; background: #fff; }
+    main { display: flex; flex-direction: column; max-width: 84rem; height: 100vh; height: 100dvh; min-height: 24rem; margin: auto; }
+    header { padding: 1rem clamp(1rem,3vw,2rem); color: white; background: linear-gradient(108deg,#132e48,#1b4654); }
+    header h1 { margin: 0; font-size: clamp(1.3rem,3vw,2rem); letter-spacing: -.025em; }
+    header p { margin: .3rem 0 0; color: #d4e6ec; }
+    .embedded header { display: none; }
+    #plot-stage { position: relative; order: 1; flex: 1; min-width: 0; min-height: 12rem; overflow: hidden; }
+    #plot-stage > div { position: absolute; inset: 0; }
+    .transport { order: 2; margin: 0 clamp(.75rem,2vw,2rem); padding: .8rem 0 1rem; border-top: 1px solid #d3e1e6; display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr); gap: .3rem 1.1rem; }
+    button { grid-row: 1 / 3; display: inline-flex; gap: .55rem; justify-content: center; align-items: center; min-width: 6.3rem; min-height: 44px; border: 0; border-radius: .55rem; background: #183650; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { background: #215368; }
+    button span:first-child { color: #abebdd; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #276fba; outline-offset: 3px; }
+    .progress { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .15rem .6rem; font-size: .84rem; font-variant-numeric: tabular-nums; }
+    .progress time { font-weight: 650; }
+    .progress output { color: #4a5f6b; }
+    input { min-width: 0; width: 100%; margin: 0; accent-color: #167570; cursor: pointer; height: 1.5rem; }
+    @media (max-width: 480px) {
+        .transport { column-gap: .65rem; }
+        button { min-width: 5.2rem; font-size: .9rem; }
+        .progress { font-size: .78rem; }
+    }
+</style>
+</head>
+<body>
+<main>
+    <header><h1>{{ title }}</h1><p>AN-CORBY · Each frame adds up to {{ frame_size }} chronological {{ noun }}.</p></header>
+    <div class="transport" role="group" aria-label="Playback controls">
+        <button type="button" id="play" disabled><span aria-hidden="true">▶</span><span>Play</span></button>
+        <div class="progress"><time id="date"></time><output id="count" for="timeline" aria-live="off"></output></div>
+        <input id="timeline" type="range" aria-label="Sampling timeline" min="0" max="{{ dates|length - 1 }}" value="0" disabled>
+    </div>
+    <script>
+    window.startPlayback = function () {
+        const dates = {{ dates|tojson }};
+        const total = {{ total }};
+        const unit = {{ noun|tojson }};
+        const plot = document.getElementById({{ div_id|tojson }});
+        const play = document.getElementById('play');
+        const timeline = document.getElementById('timeline');
+        const stamp = document.getElementById('date');
+        const count = document.getElementById('count');
+        const formatter = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+        const instant = {mode:'immediate', frame:{duration:0, redraw:true}, transition:{duration:0}};
+        let playing = false, drawing = false, timer;
+        let shown = 0, target = 0;
+        function updateControls() {
+            const date = dates[shown].slice(0,10);
+            stamp.dateTime = date;
+            stamp.textContent = formatter.format(new Date(date + 'T00:00:00Z'));
+            count.textContent = Math.min((shown + 1) * {{ frame_size }}, total) + ' / ' + total + ' ' + unit;
+            timeline.setAttribute('aria-valuetext', stamp.textContent + ', ' + count.textContent);
+            play.firstElementChild.textContent = playing ? 'Ⅱ' : '▶';
+            play.lastElementChild.textContent = playing ? 'Pause' : shown === dates.length - 1 ? 'Replay' : 'Play';
+        }
+        function pause() {
+            playing = false;
+            clearTimeout(timer);
+            updateControls();
+        }
+        async function draw() {
+            if (drawing) return;
+            drawing = true;
+            try {
+                while (shown !== target) {
+                    const next = target;
+                    await Plotly.animate(plot, [dates[next]], instant);
+                    shown = next;
+                }
+                timeline.value = shown;
+                if (shown === dates.length - 1) playing = false;
+                updateControls();
+                if (playing) timer = setTimeout(() => { target = shown + 1; draw(); }, 500);
+            } finally {
+                drawing = false;
+            }
+        }
+        play.addEventListener('click', () => {
+            if (playing) { pause(); return; }
+            playing = true;
+            target = shown === dates.length - 1 ? 0 : shown + 1;
+            updateControls();
+            draw();
+        });
+        timeline.addEventListener('input', () => { pause(); target = timeline.valueAsNumber; draw(); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+        // A player can finish loading while its Analysis tab has zero width.
+        const stage = document.getElementById('plot-stage');
+        const resize = new ResizeObserver(() => {
+            if (stage.clientWidth && stage.clientHeight) {
+                Plotly.relayout(plot, {width:stage.clientWidth, height:stage.clientHeight});
+            }
+        });
+        resize.observe(stage);
+        play.disabled = timeline.disabled = dates.length < 2;
+        updateControls();
+    };
+    </script>
+    <div id="plot-stage">{{ plot|safe }}</div>
+</main>
+</body>
+</html>
