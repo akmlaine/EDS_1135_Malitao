@@ -1,0 +1,11 @@
+{% extends "account.html" %}
+
+{% block title %}Signed Out | Effluent Research{% endblock %}
+
+{% block account_content %}
+    <div class="auth-heading">
+        <h1>You're signed out</h1>
+        <p>Sign in again to access your research dashboard.</p>
+    </div>
+    <a href="{{ url_for('signin') }}" class="button">Sign In</a>
+{% endblock %}

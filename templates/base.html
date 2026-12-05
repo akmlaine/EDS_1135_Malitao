@@ -1,0 +1,39 @@
+{% from "_navigation.html" import sidebar, brand, icon, avatar with context %}
+{% macro feedback() -%}
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="form-feedback {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+{%- endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Effluent Research{% endblock %}</title>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/geist-sans.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block navigation_script %}<script defer src="{{ url_for('static', filename='js/navigation.js') }}"></script>{% endblock %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    {% block workspace_navigation %}
+    <aside class="sidebar">{{ sidebar() }}</aside>
+    <header class="mobile-bar">
+        {{ brand() }}
+        <button type="button" class="icon-button menu-trigger" id="open-menu" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="mobile-menu">
+            {% if current_user.is_authenticated %}{{ avatar() }}{% endif %}{{ icon('menu') }}
+        </button>
+    </header>
+    <dialog class="menu-dialog" id="mobile-menu" aria-label="Workspace navigation"><div class="menu-inner">{{ sidebar(true) }}</div></dialog>
+    {% endblock %}
+    <main id="main" class="{% block main_class %}main-content{% endblock %}" tabindex="-1">
+        {% block main_layout %}
+        <div class="page-wrap">
+            {{ feedback() }}
+            {% block content %}{% endblock %}
+        </div>
+        {% endblock %}
+    </main>
+</body>
+</html>

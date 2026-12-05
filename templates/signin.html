@@ -1,0 +1,15 @@
+{% extends "access.html" %}
+{% block title %}Sign In | Effluent Research{% endblock %}
+{% block access_header %}
+<h1 id="access-title">Sign in</h1>
+<p class="access-lead">Open your Corby research dashboard.</p>
+{% endblock %}
+{% block access_fields %}
+<form method="post" action="{{ url_for('signin') }}">
+    {{ form.hidden_tag() }}
+    {{ field(form.email, 'email', 'you@example.com', kind='email') }}
+    {{ field(form.password, 'current-password', kind='password') }}
+    <button class="access-submit" type="submit">Sign in {{ icon('arrow') }}</button>
+</form>
+<p class="access-switch">New to the project? <a href="{{ url_for('signup') }}">Create an account</a></p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "access.html" %}
+{% block title %}Create Account | Effluent Research{% endblock %}
+{% block access_header %}
+<h1 id="access-title">Create an account</h1>
+<p class="access-lead">Explore the readings, run the analysis and save your results.</p>
+{% endblock %}
+{% block access_fields %}
+<form method="post" action="{{ url_for('signup') }}" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    {{ field(form.username, 'username', 'Choose a username') }}
+    <div class="access-field photo-field">
+        <label for="profile_picture">Profile picture <span>Optional</span></label>
+        {{ form.profile_picture(accept="image/jpeg,image/png,image/webp",
+            aria_invalid='true' if form.profile_picture.errors else 'false',
+            aria_describedby='photo-hint photo-error' if form.profile_picture.errors else 'photo-hint') }}
+        <small id="photo-hint">JPG, PNG or WebP · Up to 5 MB</small>
+        {% if form.profile_picture.errors %}
+        <div id="photo-error" class="error-message" role="alert">{{ form.profile_picture.errors|join(' ') }}</div>
+        {% endif %}
+    </div>
+    {{ field(form.email, 'email', 'you@example.com', kind='email') }}
+    {{ field(form.password, 'new-password', hint='Use at least 8 characters.', kind='password') }}
+    {{ field(form.confirm_password, 'new-password', kind='password') }}
+    <button class="access-submit" type="submit">Create account {{ icon('arrow') }}</button>
+</form>
+<p class="access-switch">Already registered? <a href="{{ url_for('signin') }}">Sign in</a></p>
+{% endblock %}

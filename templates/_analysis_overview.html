@@ -1,0 +1,78 @@
+<section class="overview-layout" data-view id="overview" aria-label="Analysis overview">
+        <figure class="season-plot" data-reveal>
+            <figcaption>
+                <h2>{{ icon('temperature') }} Monthly mean temperature</h2>
+                <p>How does the outlet temperature vary across the year?</p>
+            </figcaption>
+            {% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+            {% set means = monthly.values()|map(attribute='mean')|list %}
+            {% set bottom = ((means|min / 2)|round(0,'floor')|int)*2 %}
+            {% set top = [((means|max / 2)|round(0,'ceil')|int)*2, bottom+2]|max %}
+            <div class="month-inspector" hidden>
+                <label>Month
+                    <select id="plot-month">
+                        {% for month in range(1,13) %}
+                            {% set point = monthly.get(month|string) %}
+                            {% if point %}<option value="{{ month }}" data-mean="{{ point.mean|display_number('.2f') }}" data-count="{{ point.count }}">{{ months[month-1] }}</option>{% endif %}
+                        {% endfor %}
+                    </select>
+                </label>
+                <output for="plot-month"><strong class="month-mean"></strong><span class="month-count"></span></output>
+            </div>
+            <div class="plot-unit">Temperature (°C)</div>
+            <div class="plot-area">
+                <div class="plot-scale" aria-hidden="true"><span>{{ top }}</span><span>{{ (top+bottom)//2 }}</span><span>{{ bottom }}</span></div>
+                <svg class="season-line" viewBox="0 0 550 140" preserveAspectRatio="none" role="img" aria-label="Mean outlet temperature by calendar month" aria-describedby="season-description">
+                    <desc id="season-description">Mean outlet temperature by calendar month. {{ findings.monthly_mean }} Values and sample counts are in Statistics.</desc>
+                    <defs><linearGradient id="temperature-fill" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="140"><stop stop-color="#63dbd3" stop-opacity=".46"/><stop offset="1" stop-color="#5c9ea9" stop-opacity=".08"/></linearGradient></defs>
+                    {% for month in range(1,13) %}
+                        {% set point = monthly.get(month|string) %}
+                        {% if point %}
+                            {% set x = 50*(month-1) %}
+                            {% set y = 140 - (point.mean-bottom)*140/(top-bottom) %}
+                            {% set prior = monthly.get((month-1)|string) %}
+                            {% if prior %}
+                                {% set last_y = 140 - (prior.mean-bottom)*140/(top-bottom) %}
+                                <path d="M{{ x-50 }},140 V{{ last_y }} L{{ x }},{{ y }} V140Z" fill="url(#temperature-fill)"/>
+                                <path d="M{{ x-50 }},{{ last_y }} L{{ x }},{{ y }}" class="trend-segment"/>
+                            {% endif %}
+                            <circle cx="{{ x }}" cy="{{ y }}" r="2.7" class="trend-point" data-month="{{ month }}"><title>{{ months[month-1] }} · {{ point.mean|display_number('.2f') }} °C · {{ point.count }} readings</title></circle>
+                        {% endif %}
+                    {% endfor %}
+                </svg>
+                <div class="month-axis" aria-hidden="true">{% for month in months %}<span style="left: {{ 100*loop.index0/11 }}%">{{ month }}</span>{% endfor %}</div>
+            </div>
+            <p class="plot-finding">{{ findings.monthly_mean }}</p>
+        </figure>
+    <aside class="findings-pane" aria-labelledby="findings-title">
+        {% set total = statistics.rate_C_per_day.count %}
+        <h2 id="findings-title">Interval directions</h2>
+        <div class="interval-ring" style="--cool-end: {{ 100 * rate_summary.cooling_intervals / total }}%; --warm-end: {{ 100 * (rate_summary.cooling_intervals + rate_summary.warming_intervals) / total }}%;">
+            <div><strong>{{ total }}</strong><span>intervals</span></div>
+        </div>
+        <ul class="mix-legend">
+            {% for label, glyph, n in [('Cooling','cooling',rate_summary.cooling_intervals),('Warming','warming',rate_summary.warming_intervals),('Unchanged','unchanged',rate_summary.unchanged_intervals)] %}
+            <li class="{{ glyph }}"><span>{{ icon(glyph) }}{{ label }}</span><strong>{{ n }}</strong><small>{{ (100*n/total)|display_number('.1f') }}%</small></li>
+            {% endfor %}
+        </ul>
+        <p class="mix-finding">{{ findings.frequency }}</p>
+    </aside>
+        <section class="observations" data-reveal>
+            <header><h2>{{ icon('table') }} Sample readings</h2><span>First {{ preview|length }} of {{ statistics.result.count }}</span></header>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Cleaned sample readings">
+                <table class="research-table sample-table">
+                    <thead><tr><th scope="col">Sampling time</th><th scope="col">Temp. (°C)</th><th scope="col">Gap (days)</th><th scope="col">Rate (°C/day)</th><th scope="col">Direction</th></tr></thead>
+                    <tbody>{% for row in preview %}
+                        <tr><td>{{ row.phenomenonTime }}</td><td>{{ row.result|display_number('.2f') }}</td><td>{{ row.interval_days|display_number('.3f') }}</td><td>{{ row.rate_C_per_day|display_number('+.3f') }}</td><td>
+                            {% if row.change_type %}<span class="direction {{ {'Cooling':'cooling','Warming':'warming','No Change':'unchanged'}.get(row.change_type,'unchanged') }}">{{ 'Unchanged' if row.change_type == 'No Change' else row.change_type }}</span>{% else %}—{% endif %}
+                        </td></tr>
+                    {% endfor %}</tbody>
+                </table>
+            </div>
+            <p class="table-note">The first visit has no preceding interval.</p>
+        </section>
+    <details class="gap-note">
+        <summary>{{ icon('clock') }} How sampling gaps affect the rate</summary>
+        <p>{{ findings.rate_playback }}</p>
+    </details>
+</section>

@@ -1,0 +1,59 @@
+<section class="system-overview landing-width" id="about-system" aria-labelledby="system-title" tabindex="-1">
+    <div class="study-intro" data-reveal>
+        <header>
+            <h2 id="system-title">About the system</h2>
+            <p class="study-question">Did the outlet <em>cool</em> or <em>warm?</em></p>
+        </header>
+        <p class="study-lead">Two sampling visits tell us how much the water temperature changed. The days between them tell us how fast.</p>
+        <p>At Corby Sewage Treatment Works, the study pairs consecutive final-effluent readings from the same outlet. It compares how often the next visit was cooler, warmer or unchanged. The temperature between visits is unknown.</p>
+        <div class="study-period">{{ icon('calendar') }} <time datetime="{{ start }}">{{ start }}</time> <span aria-label="to">–</span> <time datetime="{{ end }}">{{ end }}</time></div>
+        <a class="study-method" href="{{ url_for('about') }}">View research methodology {{ icon('arrow') }}</a>
+    </div>
+
+    <figure class="visit-demo" data-reveal>
+        <figcaption>
+            <span>{{ icon('temperature') }} Illustrative example</span>
+            <h3>Compare two visits</h3>
+        </figcaption>
+        <div class="visit-deck">
+            <div class="visit-reading">
+                <span>First visit</span>
+                <strong>16 <small>°C</small></strong>
+                <div class="visit-meter" aria-hidden="true"><i style="--level: 66.6667%"></i></div>
+            </div>
+            <div class="visit-gap">{{ icon('clock') }} 4 days</div>
+            <div class="visit-reading">
+                <span>Next visit</span>
+                <strong><span data-visit-value>14</span> <small>°C</small></strong>
+                <div class="visit-meter" aria-hidden="true"><i data-visit-meter style="--level: 58.3333%"></i></div>
+            </div>
+        </div>
+        <div class="visit-control" hidden>
+            <label for="visit-temperature">Adjust the next reading</label>
+            <input id="visit-temperature" type="range" min="8" max="24" step="0.5" value="14" aria-valuetext="14 degrees Celsius">
+        </div>
+        <output class="visit-result" for="visit-temperature" aria-live="polite">
+            <span data-direction>Cooling</span>
+            <strong><span data-rate>−0.50</span> <small>°C/day</small></strong>
+        </output>
+    </figure>
+
+    <section class="creator-feature" id="corby-archive" aria-labelledby="creator-name">
+        <header class="creator-profile">
+            <p class="creator-role"><span aria-hidden="true">&lt;/&gt;</span> Website programmer &amp; research author</p>
+            <h3 id="creator-name">Alaine Kate <span>Malitao</span></h3>
+            <p class="creator-course">BSECE1C <span aria-hidden="true">·</span> Computer Programming 1</p>
+        </header>
+        <div class="creator-project">
+            <h4>Building the Corby archive</h4>
+            <p>Alaine built this workspace to compare cooling and warming between sampling visits. Her IND-03 paper explains the interval rates using the same filtered readings.</p>
+            <p>Sign in to refresh the data, play both animations and download the cleaned readings and results.</p>
+            <a class="archive-action" href="{{ url_for('analysis') }}">Open the analysis {{ icon('arrow') }}</a>
+        </div>
+        <div class="creator-source">
+            {{ icon('database') }}
+            <div><strong>AN-CORBY</strong><p>Final effluent outlet · Water temperature in °C</p></div>
+            <div><a href="https://environment.data.gov.uk/dataset/8034d47a-ba8a-4978-aca0-bd5d6e870536">Environment Agency Water Quality Explorer {{ icon('arrow') }}</a><p>Open Government Licence</p></div>
+        </div>
+    </section>
+</section>

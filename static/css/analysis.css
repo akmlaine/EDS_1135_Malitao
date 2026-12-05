@@ -1,0 +1,105 @@
+.analysis-page { margin: clamp(1.25rem,3vw,3rem) auto; min-width: 0; }
+.analysis-page [hidden] { display: none; }
+.analysis-top, .report-scope, .report-scope span, .station-marker, .report-nav, .report-nav a,
+.observations header, .observations h2, .season-plot figcaption h2, .mix-legend li span, .gap-note summary {
+    display: flex; align-items: center;
+}
+.analysis-top, .observations header { justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.analysis-top h1 { font-size: clamp(2rem,3.5vw,3.45rem); letter-spacing: -.034em; font-weight: 620; }
+.station-marker, .report-scope span { gap: .35rem; font-size: .84rem; color: var(--muted); }
+.analysis-page .icon { width: 1rem; height: 1rem; }
+.report-scope { flex-wrap: wrap; gap: .45rem 1.05rem; margin: .65rem 0 1.15rem; }
+.report-nav { flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--hairline); padding: 0 0 .75rem; margin-bottom: 1.2rem; }
+.report-nav a { text-decoration: none; color: var(--pencil); gap: .45rem; border-radius: .5rem; padding: .5rem .72rem; font-size: .91rem; font-weight: 510; }
+.report-nav a:hover { background: var(--selection); }
+.report-nav a[aria-current] { color: white; background: var(--navy); }
+.overview-layout { display: grid; grid-template-columns: minmax(0,1.85fr) minmax(15rem,1fr); align-items: stretch; gap: 1rem; }
+.season-plot, .findings-pane { min-width: 0; border-radius: 1rem; }
+.season-plot figcaption h2, .observations h2 { gap: .5rem; }
+.season-plot figcaption h2, .findings-pane h2, .observations h2 { font-size: clamp(1.15rem,1.65vw,1.55rem); font-weight: 580; letter-spacing: -.03em; }
+.season-plot figcaption p, .plot-finding, .table-note, .observations header > span, .mix-finding { font-size: .86rem; line-height: 1.5; }
+.plot-unit { margin-top: 1rem; font-size: .78rem; }
+.plot-area { display: grid; grid-template-columns: 1.65rem minmax(0,1fr); padding-right: .4rem; margin-top: .27rem; }
+.plot-scale { display: flex; flex-direction: column; justify-content: space-between; font-size: .74rem; color: #52657a; }
+.season-line { display: block; overflow: visible; width: 100%; height: 8.8rem; background: repeating-linear-gradient(to bottom, #e5eaf0 0 1px, transparent 1px 49.5%); }
+.trend-segment { fill: none; stroke: #416bac; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.trend-point { fill: #416bac; }
+.month-axis { grid-column: 2; position: relative; min-height: 1.1rem; margin-top: .3rem; font-size: .72rem; color: #53657b; }
+.month-axis span { position: absolute; transform: translateX(-50%); }
+.plot-finding { margin-top: .75rem; }
+
+.observations, .gap-note { grid-column: 1 / -1; min-width: 0; }
+.observations header { padding: 1rem 0 .3rem; }
+.observations .table-wrapper { border-inline: 0; border-radius: 0; margin-bottom: .45rem; }
+.sample-table { white-space: nowrap; }
+.sample-table :is(td,th):nth-child(n+2):nth-child(-n+4),
+.report-view .research-table tr > :not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.sample-table tr > :last-child { text-align: right; }
+.table-note { color: var(--muted); }
+.direction { display: inline-block; color: var(--tone); background: var(--tint); padding: .12rem .45rem; font-size: .8rem; border-radius: .4rem; }
+.cooling { --tone: #166867; --tint: #deefeb; }
+.warming { --tone: #675289; --tint: #ede7f5; }
+.unchanged { --tone: #506178; --tint: #e7ecf2; }
+.findings-pane { --panel: #eff4f3; background: var(--panel); padding: clamp(1rem,2.2vw,2rem); display: flex; flex-direction: column; }
+.interval-ring { width: 8.5rem; aspect-ratio: 1; align-self: center; margin: 1rem auto; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(from -90deg,#328b92 0 var(--cool-end),#8274b0 var(--cool-end) var(--warm-end),#a2adbb var(--warm-end)); }
+.interval-ring > div { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--panel); display: grid; align-content: center; text-align: center; }
+.interval-ring strong { font-size: 2.15rem; font-weight: 580; letter-spacing: -.04em; line-height: 1.1; }
+.interval-ring span, .mix-legend small { font-size: .8rem; color: var(--muted); }
+.mix-legend { list-style: none; margin: 0; padding: 0; }
+.mix-legend li { display: grid; grid-template-columns: 1fr 3ch 4.5ch; align-items: baseline; gap: .8rem; border-bottom: 1px solid #d7e2e1; padding: .35rem 0; font-size: .87rem; }
+.mix-legend li span { gap: .45rem; }
+.mix-legend li .icon { color: var(--tone); }
+.mix-legend li strong, .mix-legend li small { text-align: right; font-variant-numeric: tabular-nums; }
+.mix-finding { margin-top: .7rem; }
+.gap-note summary { cursor: pointer; gap: .5rem; color: var(--navy); font-weight: 540; }
+.gap-note summary::after { content: '+'; }
+.gap-note[open] summary::after { content: '−'; }
+.gap-note p { max-width: 68ch; margin: .5rem 0 0 1.5rem; }
+.analysis-page .report-view { border: 0; padding: 0; margin: 0; }
+.report-view > .analysis-section:first-child { margin-top: 0; }
+.report-view h2 { font-size: clamp(1.35rem,2vw,2rem); font-weight: 580; }
+.report-view h3 { font-weight: 570; }
+.report-view .analysis-metric h3, .report-view .change-card h3 { font-size: clamp(1.65rem,2.8vw,2.8rem); }
+.result-downloads { columns: auto; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(15rem,100%),1fr)); gap: .3rem 1rem; padding: 0; list-style: none; }
+.result-downloads a { display: flex; align-items: center; gap: .6rem; padding: .55rem .25rem; border-bottom: 1px solid var(--hairline); text-decoration: none; }
+.result-downloads a:hover { color: #136c70; }
+@media (max-width: 960px) {
+    .overview-layout { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 600px) {
+    .report-nav a { padding: .42rem .55rem; }
+    .month-axis span { display: none; }
+    .month-axis span:nth-child(3n+1), .month-axis span:last-child { display: block; }
+}
+.season-plot { padding: clamp(1rem,2.2vw,2rem); background: linear-gradient(132deg,#102a42 5%,#12394b 100%); color: #ecf7fa; border: 0; }
+.season-plot figcaption h2 { color: #f5fbfd; }
+.season-plot figcaption .icon, .month-inspector .month-count { color: #9fe7de; }
+.season-plot figcaption p, .season-plot .plot-finding, .plot-unit, .plot-scale, .month-axis { color: #c2d7de; }
+.month-inspector { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1.15rem; }
+.month-inspector label { display: inline-flex; align-items: center; gap: .5rem; font-size: .83rem; }
+.month-inspector select { font: inherit; color: white; color-scheme: dark; background: #193e50; border: 1px solid #5c7d89; border-radius: .45rem; padding: .4rem; }
+.month-inspector output { order: -1; display: inline-flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; }
+.month-mean { color: white; font-size: clamp(2rem,4vw,4rem); font-weight: 560; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.month-count { font-size: .76rem; }
+.season-line { height: clamp(8rem,13vw,12rem); background: repeating-linear-gradient(to bottom,#ffffff28 0 1px,transparent 1px 49.5%); cursor: crosshair; }
+.trend-segment { stroke: #8ce6db; }
+.trend-point { fill: #8ce6db; }
+.trend-point.selected { fill: white; stroke: #309c9e; stroke-width: 5; paint-order: stroke; }
+@media (prefers-reduced-motion: no-preference) {
+    .analysis-page [data-view]:not([hidden]) { animation: workspace-arrive .24s ease-out both; }
+}
+
+.chart-figure { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) minmax(13rem,.45fr); gap: clamp(1rem,2vw,2rem); padding-block: 1.25rem; border-top: 1px solid var(--hairline); }
+.chart-figure figcaption { grid-column: 2; grid-row: 1; }
+.chart-figure .analysis-image { grid-column: 1; grid-row: 1; margin: 0; }
+.chart-figure h3 { font-size: 1.2rem; margin-bottom: .65rem; }
+.chart-figure p { margin-top: .5rem; font-size: .87rem; }
+.chart-figure .chart-question { font-size: .95rem; }
+@media (max-width: 1060px) {
+    .chart-figure { grid-template-columns: minmax(0,1fr); }
+    .chart-figure figcaption, .chart-figure .analysis-image { grid-column: 1; grid-row: auto; }
+}
+
+.stats-table-title { display: flex; align-items: center; gap: .6rem; }
+.stats-table-title .icon { width: 2rem; height: 2rem; padding: .4rem; border-radius: .5rem; background: #e6eefb; color: #345e91; }
+[aria-label="Descriptive statistics"] thead { background: #eaf0f7; }

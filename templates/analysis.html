@@ -1,0 +1,431 @@
+
+{% extends "base.html" %}
+
+{% block title %}Research Analysis | Effluent Research{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analysis.css') }}">
+<script defer src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}
+
+{% macro chart_caption(question, axes, finding) %}
+    <p class="chart-question"><strong>{{ question }}</strong></p>
+    <p class="chart-scope">{{ axes }} · Observations from {{ first }} to {{ last }}</p>
+    <p class="result-finding">{{ finding }}</p>
+{% endmacro %}
+
+{% block content %}
+
+<div class="container analysis-page">
+
+    <header class="analysis-top">
+        <div class="report-title"><h1>Temperature explorer</h1></div>
+        <span class="station-marker">{{ icon('pin') }} AN-CORBY</span>
+    </header>
+        <div class="report-scope">
+            <span>{{ icon('calendar') }} {{ first }} – {{ last }}</span>
+            <span>{{ icon('database') }} {{ statistics.result.count }} readings</span>
+        </div>
+
+    <nav class="report-nav" aria-label="Analysis views">
+        {% for target, glyph, label in [('overview','dashboard','Overview'), ('statistics','bars','Statistics'), ('static-charts','analysis','Charts'), ('animations','play','Animations'), ('downloads','download','Data & downloads')] %}
+        <a href="#{{ target }}">{{ icon(glyph) }}{{ label }}</a>
+        {% endfor %}
+    </nav>
+    {% include "_analysis_overview.html" %}
+
+    <section class="analysis-section report-view" data-view id="downloads">
+        <div class="section-title">
+            <h2>Data preparation and downloads</h2>
+            <p>{{ source_file }} · Environment Agency Water Quality Explorer</p>
+            <p>Filter: {{ filter_fields.values() | join(" · ") }} · {{ start }} through {{ end }} (inclusive).</p>
+        </div>
+        <div class="card analysis-table-card">
+            <h3>Cleaning summary</h3>
+            <p class="result-finding">The study retained {{ cleaning['Retained readings'] }} of {{ cleaning['Input rows'] }} source readings. The cleaning steps excluded {{ cleaning['Total rows excluded'] }} rows.</p>
+            <p>Conversions count individual field values before filtering. Exclusion counts apply in order and count each removed row once.</p>
+            <div class="table-wrapper" role="region" tabindex="0" aria-label="Cleaning summary">
+                <table class="research-table">
+                    <thead><tr><th>Measure</th><th>Count</th></tr></thead>
+                    <tbody>{% for measure, count in cleaning.items() %}
+                        <tr><td>{{ measure }}</td><td>{{ count }}</td></tr>
+                    {% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card analysis-table-card">
+            <h3>Download CSV files</h3>
+            <ul class="result-downloads">{% for filename, label in downloads.items() %}
+                <li><a href="{{ url_for('result_file', version=version, category='tables', filename=filename) }}">{{ icon('download') }}{{ label }}</a></li>
+            {% endfor %}</ul>
+        </div>
+    </section>
+
+    <!-- 01 OVERVIEW -->
+    <div class="report-view" data-view id="statistics">
+    <section class="analysis-section">
+        <div class="section-title">
+
+            <h2>Dataset Statistics</h2>
+        </div>
+
+        <div class="card-grid metric-frames stats-metrics">
+            <div class="card analysis-metric metric-frame tone-blue">
+                <span class="metric-label">{{ icon('database') }} Readings</span>
+                <h3>{{ statistics['result']['count'] }}</h3>
+                <p>These visits form {{ statistics['interval_days']['count'] }} consecutive sampling intervals.</p>
+            </div>
+
+            <div class="card analysis-metric metric-frame tone-teal">
+                <span class="metric-label">{{ icon('temperature') }} Mean temperature</span>
+                <h3>{{ statistics['result']['mean']|display_number(".2f") }} °C</h3>
+                <p>The mean and median differ by {{ (statistics['result']['mean'] - statistics['result']['median'])|abs|display_number(".2f") }} °C.</p>
+            </div>
+
+            <div class="card analysis-metric metric-frame tone-violet">
+                <span class="metric-label">{{ icon('bars') }} Median temperature</span>
+                <h3>{{ statistics['result']['median']|display_number(".2f") }} °C</h3>
+                <p>{{ findings.temperature_middle }}</p>
+            </div>
+
+            <div class="card analysis-metric metric-frame tone-cyan">
+                <span class="metric-label">{{ icon('analysis') }} Mean change rate</span>
+                <h3>{{ statistics['rate_C_per_day']['mean']|display_number(".3f") }} <small>°C/day</small></h3>
+                <p>The median rate was {{ statistics['rate_C_per_day']['median']|display_number(".3f") }} °C/day.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 02 DESCRIPTIVE STATISTICS -->
+    <section class="analysis-section">
+        <div class="section-title">
+
+            <h2 class="stats-table-title">{{ icon('table') }} Descriptive statistics</h2>
+            <p>Each mean gives equal weight to each valid observation. Sample standard deviation and variance use n − 1 (ddof = 1), where n is the count in the table.</p>
+        </div>
+        <div class="card analysis-table-card">
+            <div class="table-wrapper" role="region" tabindex="0" aria-label="Descriptive statistics">
+                <table class="research-table">
+                    <thead><tr>
+                        <th>Measurement</th><th>Count (n)</th><th>Mean</th><th>Median</th>
+                        <th>Sample standard deviation</th><th>Sample variance</th><th>Range (max − min)</th><th>Skewness</th>
+                    </tr></thead>
+                    <tbody>
+                        {% for key, (label, unit, squared_unit) in measures.items() %}
+                        {% set row = statistics[key] %}
+                        <tr>
+                            <th scope="row">{{ label }}</th><td>{{ row['count'] }}</td>
+                            <td>{{ row.mean|display_number }} {{ unit }}</td>
+                            <td>{{ row.median|display_number }} {{ unit }}</td>
+                            <td>{{ row.standard_deviation|display_number }} {{ unit }}</td>
+                            <td>{{ row.variance|display_number }} {{ squared_unit }}</td>
+                            <td>{{ (row.maximum - row.minimum)|display_number }} {{ unit }}</td>
+                            <td>{{ row.skewness|display_number }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="result-finding">The outlet spanned {{ (statistics.result.maximum - statistics.result.minimum)|display_number(".2f") }} °C. Sampling gaps spanned {{ statistics.interval_days.minimum|display_number(".3g") }} to {{ statistics.interval_days.maximum|display_number(".2f") }} days, with a median gap of {{ statistics.interval_days.median|display_number(".2f") }} days.</p>
+            <p class="analysis-note">NumPy calculates the mean, median, standard deviation and variance.
+                Sample variance divides the sum of squared differences from the mean by n − 1. Its square root is the standard deviation.
+                Both need at least two values. Skewness uses the adjusted Fisher–Pearson coefficient
+                (Pandas <code>Series.skew()</code>). It is unitless and requires at least three values with some variation.
+                A dash marks an undefined statistic.</p>
+        </div>
+    </section>
+
+    <!-- 03 COOLING AND WARMING -->
+    <section class="analysis-section">
+        <div class="section-title">
+
+            <h2>Cooling and Warming Summary</h2>
+            <p>The first reading is included in the {{ statistics['result']['count'] }} temperature observations.
+                The {{ statistics['rate_C_per_day']['count'] }} subsequent readings each end one interval.
+                Each group mean uses the interval count for that group as its denominator.</p>
+        </div>
+
+        <div class="card-grid">
+            <div class="card change-card cooling-card">
+                <span>Cooling intervals</span>
+                <h3>{{ rate_summary['cooling_intervals'] }}</h3>
+                <p>{{ (100 * rate_summary.cooling_intervals / statistics.interval_days['count'])|display_number(".1f") }}% of intervals ended cooler.</p>
+                <strong>{{ rate_summary['average_cooling_rate']|display_number(".3f") }} °C/day</strong>
+                <small>Average cooling rate</small>
+            </div>
+
+            <div class="card change-card warming-card">
+                <span>Warming intervals</span>
+                <h3>{{ rate_summary['warming_intervals'] }}</h3>
+                <p>{{ (100 * rate_summary.warming_intervals / statistics.interval_days['count'])|display_number(".1f") }}% of intervals ended warmer.</p>
+                <strong>{{ rate_summary['average_warming_rate']|display_number("+.3f") }} °C/day</strong>
+                <small>Average warming rate</small>
+            </div>
+
+            <div class="card change-card unchanged-card">
+                <span>Unchanged intervals</span>
+                <h3>{{ rate_summary['unchanged_intervals'] }}</h3>
+                <p>{{ (100 * rate_summary.unchanged_intervals / statistics.interval_days['count'])|display_number(".1f") }}% ended at the same recorded temperature.</p>
+            </div>
+        </div>
+
+        <div class="card analysis-table-card">
+            <h3>Group Comparison</h3>
+            <p class="result-finding">{{ findings.frequency }}</p>
+            <div class="table-wrapper" role="region" tabindex="0" aria-label="Group comparison">
+                <table class="research-table">
+                    <thead>
+                        <tr>
+                            <th>Change Type</th>
+                            <th>Intervals (n)</th>
+                            <th>Average Rate (°C/day)</th>
+                            <th>Average ending temperature (°C)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for change_type, values in comparison.items() %}
+                        <tr>
+                            <td>{{ change_type }}</td>
+                            <td>{{ values['observations'] }}</td>
+                            <td>{{ values['average_rate'] }}</td>
+                            <td>{{ values['average_temperature'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 04 OUTLIERS AND CORRELATION -->
+    <section class="analysis-section">
+        <div class="section-title">
+
+            <h2>Outlier and Correlation Analysis</h2>
+        </div>
+
+        <div class="card analysis-table-card">
+            <h3>Outlier Assessment — IQR Method</h3>
+            <p class="result-finding">{{ findings.outliers }}</p>
+            <div class="table-wrapper" role="region" tabindex="0" aria-label="Outlier assessment">
+                <table class="research-table">
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Outlier Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Temperature Measurements</td>
+                            <td>{{ outliers['result']['outlier_count'] }}</td>
+                        </tr>
+                        <tr>
+                            <td>Temperature Change Rates</td>
+                            <td>{{ outliers['rate_C_per_day']['outlier_count'] }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="analysis-note">
+                Outliers are identified using the 1.5 × IQR rule.
+                They are flagged for assessment and are not automatically removed.
+            </p>
+        </div>
+
+        <div class="card analysis-table-card">
+            <h3>Pearson Correlation Matrix</h3>
+            <p class="result-finding">{{ findings.correlation }} Rate divides temperature change by elapsed days. Because elapsed time also appears in the denominator, this association alone cannot establish that longer waits cause cooling.</p>
+            <p class="table-description">
+                Pearson r measures linear association and has no units. Each cell uses only observations with both values.
+                A coefficient requires at least two pairs and variation in both measurements. The description uses |r| below 0.30 for weak, 0.30 to below 0.70 for moderate, and 0.70 or higher for strong.
+            </p>
+
+            <div class="table-wrapper" role="region" tabindex="0" aria-label="Pearson correlation matrix">
+                <table class="research-table">
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            {% for other_variable in correlation.keys() %}
+                            <th>{{ measures[other_variable][0] }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for variable, values in correlation.items() %}
+                        <tr>
+                            <th scope="row">{{ measures[variable][0] }}</th>
+                            {% for other_variable, value in values.items() %}
+                            <td>
+                                {% if value is not none %}
+                                    {{ value|display_number }}
+                                {% elif correlation_counts is defined and correlation_counts[variable][other_variable] < 2 %}
+                                    Undefined · fewer than two pairs
+                                {% elif correlation_counts is defined %}
+                                    Undefined · constant paired values
+                                {% else %}
+                                    Undefined · insufficient pairs or variation
+                                {% endif %}
+                                {% if correlation_counts is defined %}
+                                    <small>(n = {{ correlation_counts[variable][other_variable] }})</small>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05 MONTHLY AND YEARLY -->
+    <section class="analysis-section">
+        <div class="section-title">
+
+            <h2>Monthly and Yearly Temperature</h2>
+            <p>Temperature patterns across the observation period.</p>
+        </div>
+
+        <div class="card analysis-table-card">
+            <h3>Monthly Temperature Analysis</h3>
+            <p class="result-finding">{{ findings.monthly_mean }} Each month pools visits from all sampled years.</p>
+            <div class="table-wrapper" role="region" tabindex="0" aria-label="Monthly temperatures">
+                <table class="research-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Observations</th>
+                            <th>Mean (°C)</th>
+                            <th>Minimum (°C)</th>
+                            <th>Maximum (°C)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for month, values in monthly.items() %}
+                        <tr>
+                            <td>{{ month }}</td>
+                            <td>{{ values['count'] }}</td>
+                            <td>{{ values['mean'] }}</td>
+                            <td>{{ values['min'] }}</td>
+                            <td>{{ values['max'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card analysis-table-card">
+            <h3>Yearly Temperature Analysis</h3>
+            <p class="result-finding">{{ findings.yearly_mean }} Annual averages depend on which dates were sampled in each year.</p>
+            <div class="table-wrapper" role="region" tabindex="0" aria-label="Yearly temperatures">
+                <table class="research-table">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Observations</th>
+                            <th>Mean (°C)</th>
+                            <th>Minimum (°C)</th>
+                            <th>Maximum (°C)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for year, values in yearly.items() %}
+                        <tr>
+                            <td>{{ year }}</td>
+                            <td>{{ values['count'] }}</td>
+                            <td>{{ values['mean'] }}</td>
+                            <td>{{ values['min'] }}</td>
+                            <td>{{ values['max'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    </div>
+
+    <!-- 06 STATIC VISUALIZATIONS -->
+    <section id="static-charts" class="analysis-section report-view" data-view>
+        <div class="section-title">
+
+            <h2>Charts</h2>
+        </div>
+
+        <figure class="chart-figure">
+            <figcaption>
+                <h3>Temperature over time</h3>
+                {{ chart_caption("How wide was the observed temperature swing at the outlet?", "Sampling date · Temperature (°C)", findings.temperature_trend) }}
+            </figcaption>
+            <img
+                src="{{ url_for('result_file', version=version, category='static', filename='temperature_trend.png') }}"
+                alt="Effluent temperature over time"
+                class="analysis-image"
+            >
+        </figure>
+
+        <figure class="chart-figure">
+            <figcaption>
+                <h3>Distribution of interval rates</h3>
+                {{ chart_caption("Where do most interval rates fall, and which tail extends farther?", "Temperature change (°C/day) · Frequency (intervals)", findings.histogram) }}
+            </figcaption>
+            <img
+                src="{{ url_for('result_file', version=version, category='static', filename='rate_distribution.png') }}"
+                alt="Temperature change rate distribution"
+                class="analysis-image"
+            >
+        </figure>
+
+        <figure class="chart-figure">
+            <figcaption>
+                <h3>Temperature by month</h3>
+                {{ chart_caption("How does a typical outlet temperature vary by calendar month?", "Sampling month · Temperature (°C)", findings.monthly_box) }}
+                <p>The line inside each box marks the median. The box spans the middle 50% of readings. Whiskers reach the most extreme readings within 1.5 box lengths of the box edges, and dots mark readings beyond them.</p>
+            </figcaption>
+            <img
+                src="{{ url_for('result_file', version=version, category='static', filename='monthly_temperature.png') }}"
+                alt="Monthly boxplots showing the median, spread, and individual extreme temperatures in degrees Celsius"
+                class="analysis-image"
+            >
+        </figure>
+    </section>
+
+    <!-- 07 INTERACTIVE ANIMATIONS -->
+    <section id="animations" class="analysis-section report-view" data-view>
+        <div class="section-title">
+
+            <h2>Playback</h2>
+            <p>Press Play or select a date. Each frame keeps the earlier points and adds up to 20 observations in chronological order. Both date axes span {{ start }} through {{ end }}.</p>
+        </div>
+
+        <div class="card visualization-card">
+            <h3>Temperature playback</h3>
+            {{ chart_caption("How much time can pass between successive points in playback?", "Sampling date · Temperature (°C)", findings.temperature_playback) }}
+            <p>The final frame includes all {{ statistics['result']['count'] }} temperature readings, starting with the first sampling visit.</p>
+            <iframe loading="lazy"
+                src="{{ url_for('result_file', version=version, category='animations', filename='temperature_interactive.html') }}"
+                class="analysis-frame"
+                title="Effluent temperature progression animation">
+            </iframe>
+            <a class="back-link" href="{{ url_for('result_file', version=version, category='animations', filename='temperature_interactive.html') }}" download="temperature_interactive.html">Download temperature animation (HTML)</a>
+        </div>
+
+        <div class="card visualization-card">
+            <h3>Interval rate playback</h3>
+            {{ chart_caption("How does a short sampling gap affect the per-day rate?", "Interval end date · Temperature change (°C/day)", findings.rate_playback) }}
+            <p>Each point marks the end of a sampling interval. The final frame shows {{ rate_summary.cooling_intervals }} cooling, {{ rate_summary.warming_intervals }} warming, and {{ rate_summary.unchanged_intervals }} unchanged intervals.</p>
+            <iframe loading="lazy"
+                src="{{ url_for('result_file', version=version, category='animations', filename='rate_interactive.html') }}"
+                class="analysis-frame"
+                title="Temperature change rate progression animation">
+            </iframe>
+            <a class="back-link" href="{{ url_for('result_file', version=version, category='animations', filename='rate_interactive.html') }}" download="rate_interactive.html">Download rate animation (HTML)</a>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

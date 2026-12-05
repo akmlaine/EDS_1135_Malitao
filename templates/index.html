@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Effluent Research · Corby temperature archive{% endblock %}
+{% block extra_head %}
+<meta name="description" content="Explore cooling and warming between visits to the final effluent outlet at Corby Sewage Treatment Works.">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+<script defer src="{{ url_for('static', filename='js/landing.js') }}"></script>
+{% endblock %}
+
+{% block main_layout %}
+<div class="landing">
+    {{ feedback() }}
+    <div class="landing-intro">
+        <section class="hero" aria-labelledby="hero-title">
+            <canvas class="sampling-field" aria-hidden="true"></canvas>
+            <div class="hero-copy landing-width">
+                <a class="station-tag" href="#dictionary">{{ icon('pin') }} IND-03 · AN-CORBY · {{ start[:4] }}–{{ end[:4] }}</a>
+                <h1 id="hero-title">Effluent temperature<br><span>at Corby.</span></h1>
+                <p>Explore how effluent temperature changed between visits to Corby Sewage Treatment Works and how the time between samples affects the rate.</p>
+                <a class="landing-action" href="{{ url_for('dashboard') }}">Open dashboard {{ icon('arrow') }}</a>
+            </div>
+        </section>
+
+    </div>
+
+    <section class="field-notes" id="field-notes" aria-labelledby="notes-title">
+        <div class="landing-width">
+            <header data-reveal>
+                <h2 id="notes-title">Between sampling visits</h2>
+                <p class="notes-lead">The change in °C divided by the days between visits gives the interval rate.</p>
+            </header>
+            <figure data-reveal>
+                <img src="{{ url_for('static', filename='images/clarifier-hero.webp') }}" width="1942" height="809" loading="lazy" decoding="async" alt="A scraper bridge stretches across dark teal water inside a circular clarifier.">
+            </figure>
+        </div>
+    </section>
+
+    {% include "about_system.html" %}
+
+    <section class="dictionary-band" id="dictionary" aria-labelledby="dictionary-title">
+        <div class="dictionary-frame landing-width" data-reveal>
+
+            <div class="dictionary-body">
+                <div class="dictionary-title"><h2 id="dictionary-title">Field dictionary</h2><span class="date-range">{{ icon('calendar') }} {{ start[:4] }}–{{ end[:4] }}</span></div>
+                <fieldset class="field-switch"><legend class="visually-hidden">Choose which fields to show</legend>
+                    <label>
+                        <input type="radio" name="fields" value="source" aria-controls="dictionary-data" checked>
+                        <span class="field-tab">{{ icon('database') }} Source fields</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="fields" value="derived" aria-controls="dictionary-data">
+                        <span class="field-tab"><i class="field-formula" aria-hidden="true">ƒₓ</i> Calculated fields</span>
+                    </label>
+                </fieldset>
+                <div class="dictionary-scroll" tabindex="0" role="region" aria-label="Field dictionary table">
+                    <table class="research-table dictionary-table" id="dictionary-data">
+                        <caption class="visually-hidden">Corby sampling fields, units and definitions</caption>
+                        <thead><tr><th scope="col">Field</th><th scope="col">CSV column</th><th scope="col">Unit</th><th scope="col">Description</th></tr></thead>
+                        <tbody class="source-rows">
+                            <tr><th scope="row">Sampling point</th><td><code>samplingPoint.notation</code></td><td>Identifier</td><td>AN-CORBY identifies the final outlet.</td></tr>
+                            <tr><th scope="row">Sampling time</th><td><code>phenomenonTime</code></td><td>Date &amp; time</td><td>When the sample was collected.</td></tr>
+                            <tr><th scope="row">Temperature</th><td><code>result</code></td><td>°C</td><td>Water temperature recorded at the visit.</td></tr>
+                            <tr><th scope="row">Sample material</th><td><code>sampleMaterialType</code></td><td>Category</td><td>Final sewage effluent.</td></tr>
+                        </tbody>
+                        <tbody class="derived-rows">
+                            <tr><th scope="row">Elapsed time</th><td><code>interval_days</code></td><td>Days</td><td>Time between consecutive visits.</td></tr>
+                            <tr><th scope="row">Temperature change</th><td><code>temperature_change</code></td><td>°C</td><td>Later reading minus earlier reading.</td></tr>
+                            <tr><th scope="row">Change rate</th><td><code>rate_C_per_day</code></td><td>°C/day</td><td>Temperature change divided by elapsed days.</td></tr>
+                            <tr><th scope="row">Direction</th><td><code>change_type</code></td><td>Category</td><td>Cooling, warming, or no change.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <a class="source-link" href="https://environment.data.gov.uk/dataset/8034d47a-ba8a-4978-aca0-bd5d6e870536">Source · Environment Agency Water Quality Explorer</a>
+            </div>
+        </div>
+    </section>
+
+
+</div>
+<footer class="landing-footer">
+    <div class="landing-width">
+        <div class="footer-credit">{{ brand() }}<p>This is Created By: Alaine Kate Malitao from BSECE1C</p></div>
+        <a class="footer-top" href="#main">Back to top {{ icon('arrow') }}</a>
+    </div>
+</footer>
+{% endblock %}

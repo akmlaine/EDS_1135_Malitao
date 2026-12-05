@@ -1,0 +1,45 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='images/icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro brand() -%}
+<a class="brand" href="{{ url_for('home') }}">{{ icon('mark') }}<span>Effluent Research</span></a>
+{%- endmacro %}
+
+{% macro link(endpoint, label, glyph) -%}
+<a class="side-link" href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span></a>
+{%- endmacro %}
+
+{% macro avatar() -%}
+{% if current_user.profile_photo %}
+<img class="account-avatar" src="{{ url_for('profile_picture') }}" width="36" height="36" alt="">
+{% else %}
+<span class="account-avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro sidebar(mobile=false) %}
+<div class="side-head">{{ brand() }}{% if mobile %}<button class="icon-button" type="button" data-close-menu aria-label="Close navigation">{{ icon('close') }}</button>{% endif %}</div>
+<nav class="side-nav" aria-label="Research modules">
+    <p class="side-label">Workspace</p>
+    {{ link('home', 'Home', 'overview') }}
+    {{ link('dashboard', 'Dashboard', 'dashboard') }}
+    {{ link('analysis', 'Analysis', 'analysis') }}
+    {{ link('about', 'Methodology', 'book') }}
+    <a class="side-link" href="{{ url_for('home', _anchor='about-system') }}">{{ icon('info') }}<span>About the system</span></a>
+</nav>
+<nav class="side-account" aria-label="Account">
+    {% if current_user.is_authenticated %}
+    <p class="side-label">Account</p>
+    <span class="account-name">{{ avatar() }}<span>{{ current_user.username }}</span></span>
+    <form method="post" action="{{ url_for('signout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="side-link" type="submit">{{ icon('signout') }}Sign Out</button>
+    </form>
+    {% else %}
+    <p class="side-label">Account</p>
+    {{ link('signin', 'Sign In', 'signin') }}
+    {{ link('signup', 'Create account', 'account') }}
+    {% endif %}
+</nav>
+{% endmacro %}

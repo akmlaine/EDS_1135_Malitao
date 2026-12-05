@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Methodology | Effluent Research{% endblock %}
+{% block content %}
+<div class="container about-container">
+    <header class="page-heading">
+        <h1>Methodology</h1>
+        <p>How each pair of visits to the Corby final outlet becomes a cooling or warming interval.</p>
+        <nav class="analysis-jumps" aria-label="On this page">
+            <a href="#dataset">{{ icon('pin') }} Sampling point</a>
+            <a href="#methods">{{ icon('analysis') }} Processing steps</a>
+            <a href="#paper">{{ icon('book') }} Research paper</a>
+            <a href="#limitations">{{ icon('clock') }} Limits</a>
+        </nav>
+    </header>
+    {% if result and result.preview|length >= 2 %}
+    {% set earlier = result.preview[0] %}
+    {% set later = result.preview[1] %}
+    {% if later.rate_C_per_day is not none %}
+    <section class="worked-interval" aria-labelledby="example-title">
+        <header><h2 id="example-title">One interval at Corby</h2><span>{{ later.interval_days|display_number('.2f') }} days between visits</span></header>
+        <dl>
+            {% for label, value, unit, note in [
+                ('First visit', earlier.result|display_number('.2f'), '°C', earlier.phenomenonTime),
+                ('Next visit', later.result|display_number('.2f'), '°C', later.phenomenonTime),
+                ('Change rate', later.rate_C_per_day|display_number('+.3f'), '°C/day', 'Unchanged' if later.change_type == 'No Change' else later.change_type)
+            ] %}
+            <div><dt>{{ label }}</dt><dd><strong>{{ value }}</strong> {{ unit }}<small>{{ note }}</small></dd></div>
+            {% endfor %}
+        </dl>
+    </section>
+    {% endif %}
+    {% endif %}
+    <section class="section" id="dataset" data-reveal>
+        <h2>Sampling point</h2>
+        <dl class="station-facts">
+            <div><dt>Station</dt><dd>AN-CORBY · Corby STW Final Effluent</dd></div>
+            <div><dt>Measurement</dt><dd>0076 · Temperature of water (°C)</dd></div>
+            <div><dt>Observations</dt><dd>{{ result.cleaning['Retained readings'] if result else 'Refresh Results to see the count' }}</dd></div>
+            <div><dt>Observation period</dt><dd>{{ result.first ~ ' – ' ~ result.last if result else 'Available after refresh' }}</dd></div>
+            <div><dt>Source and licence</dt><dd><a href="https://environment.data.gov.uk/dataset/8034d47a-ba8a-4978-aca0-bd5d6e870536">Environment Agency Water Quality Explorer</a> · Open Government Licence</dd></div>
+        </dl>
+    </section>
+    <section class="section" id="methods" data-reveal>
+        <h2>Processing steps</h2>
+        <div class="method-steps">
+            {% for title, glyph, description in [
+                ('Select the stream', 'pin', 'Keep final sewage effluent measurements of water temperature in Celsius from AN-CORBY within the study period.'),
+                ('Prepare the readings', 'database', 'Convert dates and temperatures, remove missing or unusable values and duplicate records, then order the remaining visits by sampling time.'),
+                ('Calculate change per day', 'temperature', 'Subtract the earlier temperature from the later one and divide by the positive elapsed time in days. Negative values indicate cooling, positive values warming, and zero an unchanged interval.'),
+                ('Summarize the results', 'bars', 'Include the first visit in temperature summaries. Interval summaries begin with the second visit. NumPy calculates the mean and median. Sample variance uses n − 1 (ddof = 1), and sample standard deviation is its square root.'),
+                ('Explore the measurements', 'play', 'Compare the temperature trend, rate distribution and monthly boxplots. The two animations replay temperature readings and interval rates in sampling order.')
+            ] %}
+            <details class="method-step"{% if loop.first %} open{% endif %}>
+                <summary>{{ icon(glyph) }} {{ title }}</summary>
+                <div><p>{{ description }}</p>
+                {% if loop.index == 3 %}<p class="formula-box">Rate (°C/day) = (T₂ − T₁) / elapsed days</p>{% endif %}
+                {% if loop.index == 4 %}<a href="{{ url_for('analysis') }}#statistics">See statistical methods and results</a>{% endif %}</div>
+            </details>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="section" id="limitations" data-reveal>
+        <h2>Interpretation limits</h2>
+        <p>Sampling gaps vary. A per-day rate describes the difference between two visits at one outlet. The observations cannot tell us how temperature moved between those visits or how other facilities behaved.</p>
+        <details class="method-step tools-step">
+            <summary>{{ icon('dashboard') }} Tools used</summary>
+            <div><p>Flask serves the workspace and SQLite stores accounts. Python, pandas and NumPy prepare the data and calculate the statistics. Matplotlib draws the static charts and Plotly powers the animations.</p></div>
+        </details>
+    </section>
+    <section class="section" id="paper">
+        <h2>Research paper</h2>
+        <p>The paper reports the same Corby sampling period, groups and interval definition used here. The Results section presents the temperature trend, rate histogram and monthly boxplot. Use <a href="{{ url_for('analysis') }}#downloads">Data &amp; downloads</a> to check the reported results against the cleaned readings and numerical tables.</p>
+    </section>
+</div>
+{% endblock %}

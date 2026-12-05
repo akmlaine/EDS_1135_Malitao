@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="account-layout">
+    <section class="form-card">
+        {% block account_content %}{% endblock %}
+    </section>
+    <figure class="account-photo">{% include "_facility_photo.html" %}</figure>
+</div>
+{% endblock %}

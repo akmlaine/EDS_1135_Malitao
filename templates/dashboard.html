@@ -1,0 +1,79 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Effluent Research{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <section class="dashboard-heading">
+        <div>
+            <span class="auth-label">{{ icon('pin') }} AN-CORBY</span>
+            <h1>Station dashboard</h1>
+            <p>
+                Corby Sewage Treatment Works · Final effluent
+            </p>
+        </div>
+        <form method="post" action="{{ url_for('refresh_analysis') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button" type="submit">{{ icon('refresh') }}Refresh Results</button>
+        </form>
+    </section>
+
+    {% if result %}
+    <section class="card-grid metric-frames dashboard-metrics" data-reveal>
+
+        <div class="card metric-card metric-frame tone-blue">
+            <span class="metric-label">{{ icon('database') }} Readings</span>
+            <h2>{{ result.cleaning['Retained readings'] }}</h2>
+            <p>{{ result.statistics['rate_C_per_day']['count'] }} intervals between visits</p>
+        </div>
+
+        <div class="card metric-card metric-frame tone-violet">
+            <span class="metric-label">{{ icon('calendar') }} Study period</span>
+            <h2>{{ result.first[:4] }}–{{ result.last[:4] }}</h2>
+            <p>First to last sampling year</p>
+        </div>
+
+        <div class="card metric-card metric-frame tone-teal">
+            <span class="metric-label">{{ icon('temperature') }} Mean temperature</span>
+            <h2>{{ result.statistics.result.mean|display_number('.2f') }} <small>°C</small></h2>
+            <p>Across all retained readings</p>
+        </div>
+    </section>
+
+    <section class="interval-mix" aria-labelledby="mix-title" data-reveal>
+        <h2 id="mix-title">{{ icon('bars') }} Between visits</h2>
+        {% set groups = [('Cooling', 'cool', 'cooling', result.rate_summary.cooling_intervals), ('Warming', 'warm', 'warming', result.rate_summary.warming_intervals), ('Unchanged', 'steady', 'unchanged', result.rate_summary.unchanged_intervals)] %}
+        <div class="mix-strip" aria-hidden="true">{% for label, tone, glyph, count in groups %}<span class="mix-{{ tone }}" style="flex-grow: {{ count }}"></span>{% endfor %}</div>
+        <ul>{% for label, tone, glyph, count in groups %}<li class="legend-{{ tone }}">{{ icon(glyph) }}{{ label }} <strong>{{ count }}</strong></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    <section class="dashboard-intro" data-reveal>
+        <h2>Dataset details</h2>
+        {% set scope = result.filter_fields if result else filter_fields %}
+        <dl class="scope-list">
+            <div><dt>Topic</dt><dd>IND-03 · Effluent cooling rates</dd></div>
+            <div><dt>Source</dt><dd><a href="https://environment.data.gov.uk/dataset/8034d47a-ba8a-4978-aca0-bd5d6e870536">Environment Agency Water Quality Explorer</a> · Open Government Licence</dd></div>
+            <div><dt>Study filter</dt><dd>{{ scope.values() | join(" · ") }}</dd></div>
+            <div><dt>Study period</dt><dd>{{ result.start if result else start }} through {{ result.end if result else end }} (inclusive)</dd></div>
+            {% if result %}
+            <div><dt>Last refreshed</dt><dd><time datetime="{{ result.refreshed }}">{{ result.refreshed | replace("T", " ") | replace("+00:00", " UTC") }}</time></dd></div>
+            {% endif %}
+        </dl>
+        {% if not result %}
+        <p>Select Refresh Results to generate the first set of statistics, tables, and charts.</p>
+        {% endif %}
+    </section>
+
+    <details class="method-step dashboard-note" data-reveal>
+        <summary>{{ icon('clock') }} How to read a change rate</summary>
+        <p>
+            Each rate is the change between two visits, in °C/day. The sampling gaps vary, so a short gap can make a small temperature change look large.
+        </p>
+    </details>
+
+</div>
+
+{% endblock %}
