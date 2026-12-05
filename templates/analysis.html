@@ -351,47 +351,41 @@
 
     <!-- 06 STATIC VISUALIZATIONS -->
     <section id="static-charts" class="analysis-section report-view" data-view>
-        <div class="section-title">
-
-            <h2>Charts</h2>
-        </div>
-
+        <h2 class="visually-hidden">Charts</h2>
+        {% for title, kind, glyph, filename, question, finding, sample in [
+            ('Temperature over time', 'Line chart', 'analysis', 'temperature_trend.png',
+             'How far apart were the lowest and highest readings?', findings.temperature_trend, statistics.result.count ~ ' readings'),
+            ('Distribution of interval rates', 'Histogram', 'bars', 'rate_distribution.png',
+             'Where do most rates fall, and which tail extends farther?', findings.histogram, statistics.rate_C_per_day.count ~ ' intervals'),
+            ('Temperature by month', 'Boxplot', 'calendar', 'monthly_temperature.png',
+             'Which months had the lowest and highest median temperatures?', findings.monthly_box, statistics.result.count ~ ' readings')
+        ] %}
+        {% set image_url = url_for('result_file', version=version, category='static', filename=filename) %}
         <figure class="chart-figure">
             <figcaption>
-                <h3>Temperature over time</h3>
-                {{ chart_caption("How wide was the observed temperature swing at the outlet?", "Sampling date · Temperature (°C)", findings.temperature_trend) }}
+                <div class="chart-heading">
+                    <span class="chart-type">{{ icon(glyph) }} {{ kind }}</span>
+                    <h3>{{ title }}</h3>
+                    <p>{{ question }}</p>
+                </div>
+                <div class="chart-metadata">
+                    <span>{{ icon('database') }} {{ sample }}</span>
+                    <span>{{ icon('calendar') }} {{ first }} – {{ last }}</span>
+                </div>
             </figcaption>
-            <img
-                src="{{ url_for('result_file', version=version, category='static', filename='temperature_trend.png') }}"
-                alt="Effluent temperature over time"
-                class="analysis-image"
-            >
+            <a class="chart-art" href="{{ image_url }}" aria-label="Open {{ title|lower }} at full resolution">
+                <img src="{{ image_url }}" alt="{{ title }}. {{ finding }}" loading="lazy" width="1980" height="902">
+            </a>
+            <div class="chart-reading">
+                <h4>What it shows</h4>
+                <div><p>{{ finding }}</p>
+                {% if filename == 'monthly_temperature.png' %}
+                <details><summary>How to read the boxes</summary><p>The line marks the median. Each box covers the middle 50% of readings. Whiskers reach the furthest readings within 1.5 box lengths of the box edges. Dots mark readings beyond them.</p></details>
+                {% endif %}</div>
+                <a href="{{ image_url }}" download="{{ filename }}">{{ icon('download') }} PNG</a>
+            </div>
         </figure>
-
-        <figure class="chart-figure">
-            <figcaption>
-                <h3>Distribution of interval rates</h3>
-                {{ chart_caption("Where do most interval rates fall, and which tail extends farther?", "Temperature change (°C/day) · Frequency (intervals)", findings.histogram) }}
-            </figcaption>
-            <img
-                src="{{ url_for('result_file', version=version, category='static', filename='rate_distribution.png') }}"
-                alt="Temperature change rate distribution"
-                class="analysis-image"
-            >
-        </figure>
-
-        <figure class="chart-figure">
-            <figcaption>
-                <h3>Temperature by month</h3>
-                {{ chart_caption("How does a typical outlet temperature vary by calendar month?", "Sampling month · Temperature (°C)", findings.monthly_box) }}
-                <p>The line inside each box marks the median. The box spans the middle 50% of readings. Whiskers reach the most extreme readings within 1.5 box lengths of the box edges, and dots mark readings beyond them.</p>
-            </figcaption>
-            <img
-                src="{{ url_for('result_file', version=version, category='static', filename='monthly_temperature.png') }}"
-                alt="Monthly boxplots showing the median, spread, and individual extreme temperatures in degrees Celsius"
-                class="analysis-image"
-            >
-        </figure>
+        {% endfor %}
     </section>
 
     <!-- 07 INTERACTIVE ANIMATIONS -->

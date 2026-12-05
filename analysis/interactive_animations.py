@@ -9,15 +9,15 @@ def build_animation(df, column, title, unit):
     values = df.dropna(subset=[column])
     rate_chart = column == "rate_C_per_day"
     groups = [
-        ("Cooling", "Cooling", "#166995", "triangle-down"),
-        ("Warming", "Warming", "#af492c", "triangle-up"),
-        ("No Change", "Unchanged", "#485568", "diamond"),
+        ("Cooling", "Cooling", "#197b7b", "triangle-down"),
+        ("Warming", "Warming", "#76619c", "triangle-up"),
+        ("No Change", "Unchanged", "#62768a", "diamond"),
     ]
 
     def frame_traces(rows):
         if not rate_chart:
             return [go.Scatter(x=rows["phenomenonTime"], y=rows[column], mode="lines+markers",
-                               marker=dict(size=4), line=dict(color="#166995"))]
+                               marker=dict(size=4), line=dict(color="#197b7b"))]
         traces = []
         for key, label, color, symbol in groups:
             group = rows.loc[rows["change_type"] == key]
@@ -42,17 +42,19 @@ def build_animation(df, column, title, unit):
     fig.update_layout(
         title=dict(text=title, subtitle=dict(text="Each frame adds up to 20 consecutive " +
                    ("intervals." if rate_chart else "temperature readings."))),
-        template="plotly_white",
-        xaxis=dict(title="Sampling date", type="date", autorange=False,
+        template="plotly_white", font=dict(family="Arial, sans-serif", size=13, color="#183650"),
+        plot_bgcolor="#f7fafb", hoverlabel=dict(bgcolor="#183650", font_color="white"),
+        legend=dict(orientation="h", y=1.01, x=0, yanchor="bottom"),
+        xaxis=dict(title="Sampling date", gridcolor="#e0eaed", type="date", autorange=False,
                    range=[START_DATE, END_DATE + " 23:59:59.999"]),
-        yaxis=dict(title=unit, range=[float(values[column].min()) - 1, float(values[column].max()) + 1]),
+        yaxis=dict(title=unit, gridcolor="#d6e2e8", zerolinecolor="#8296a7", range=[float(values[column].min()) - 1, float(values[column].max()) + 1]),
         updatemenus=[dict(type="buttons", direction="left", y=-0.25, buttons=[
             dict(label="Play", method="animate", args=[None, playback]),
             dict(label="Pause", method="animate", args=[[None], jump]),
         ])],
         sliders=[dict(currentvalue=dict(prefix="Through "), steps=[
             dict(label=f.name, method="animate", args=[[f.name], jump]) for f in frames
-        ])], margin=dict(b=130),
+        ])], margin=dict(t=125, b=130, l=60, r=25),
     )
     return fig
 
