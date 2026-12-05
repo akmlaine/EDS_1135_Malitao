@@ -1,6 +1,6 @@
 .analysis-page { margin: clamp(1.25rem,3vw,3rem) auto; min-width: 0; }
 .analysis-page [hidden] { display: none; }
-.analysis-top, .report-scope, .report-scope span, .station-marker, .report-nav, .report-nav a,
+.analysis-top, .report-scope, .report-scope span, .station-marker,
 .observations header, .observations h2, .season-plot figcaption h2, .mix-legend li span, .gap-note summary {
     display: flex; align-items: center;
 }
@@ -9,10 +9,12 @@
 .station-marker, .report-scope span { gap: .35rem; font-size: .84rem; color: var(--muted); }
 .analysis-page .icon { width: 1rem; height: 1rem; }
 .report-scope { flex-wrap: wrap; gap: .45rem 1.05rem; margin: .65rem 0 1.15rem; }
-.report-nav { flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--hairline); padding: 0 0 .75rem; margin-bottom: 1.2rem; }
-.report-nav a { text-decoration: none; color: var(--pencil); gap: .45rem; border-radius: .5rem; padding: .5rem .72rem; font-size: .91rem; font-weight: 510; }
-.report-nav a:hover { background: var(--selection); }
-.report-nav a[aria-current] { color: white; background: var(--navy); }
+.report-nav { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--hairline); margin-bottom: 1.2rem; }
+.report-nav .field-tab { height: auto; text-decoration: none; }
+.report-nav .field-tab .icon { width: 1.2rem; height: 1.2rem; }
+.report-nav .field-tab[aria-current]::after {
+    content: ''; position: absolute; inset: auto 0 0; height: 3px; background: #64c6b8;
+}
 .overview-layout { display: grid; grid-template-columns: minmax(0,1.85fr) minmax(15rem,1fr); align-items: stretch; gap: 1rem; }
 .season-plot, .findings-pane { min-width: 0; border-radius: 1rem; }
 .season-plot figcaption h2, .observations h2 { gap: .5rem; }
@@ -67,7 +69,8 @@
     .overview-layout { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 600px) {
-    .report-nav a { padding: .42rem .55rem; }
+    .report-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .report-nav .field-tab:last-child { grid-column: 1 / -1; }
     .month-axis span { display: none; }
     .month-axis span:nth-child(3n+1), .month-axis span:last-child { display: block; }
 }

@@ -326,3 +326,31 @@ body:has(.menu-dialog[open]) { overflow: hidden; }
     .worked-interval dl > div + div { border: 0; border-top: 1px solid #b8cfcc; padding: .65rem 0 0; }
     .station-facts { grid-template-columns: 1fr; }
 }
+
+/* Folder tabs used by the field dictionary and Temperature explorer. */
+.field-tab {
+    position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center;
+    gap: .55rem; height: 100%; min-height: 3.2rem; padding: .55rem .85rem;
+    color: #40566a; font-size: .93rem; font-weight: 540; line-height: 1.2;
+}
+.field-tab::before {
+    content: ''; position: absolute; z-index: -1; inset: 0; border-radius: .6rem 0 0 0;
+    clip-path: polygon(0 0,calc(100% - .85rem) 0,100% .85rem,100% 100%,0 100%);
+    background: #eaf0f4;
+}
+.field-tab > .icon, .field-tab > .field-formula { flex: none; width: 1.2rem; height: 1.2rem; color: #316769; }
+.field-tab:hover::before { background: #dce8ec; }
+:is(input:checked + .field-tab, .field-tab[aria-current]) { color: white; font-weight: 630; }
+:is(input:checked + .field-tab, .field-tab[aria-current])::before { background: var(--navy); }
+:is(input:checked + .field-tab, .field-tab[aria-current]) :is(.icon,.field-formula) { color: #a7e6dc; }
+@media (max-width: 420px) {
+    .field-tab { gap: .35rem; font-size: .85rem; padding-inline: .45rem; }
+}
+@media (forced-colors: active) {
+    :is(input:checked + .field-tab, .field-tab[aria-current]) { text-decoration: underline; }
+}
+
+:is(input:focus-visible + .field-tab, .field-tab:focus-visible) { outline: 2px solid #306db2; outline-offset: 2px; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+    .field-tab::before { transition: background-color .16s ease-out; }
+}

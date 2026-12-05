@@ -27,38 +27,15 @@
     width: min(100%,23rem); min-inline-size: 0; margin: 1.4rem 0 0; padding: 0; border: 0;
 }
 .field-switch label { position: relative; cursor: pointer; }
-.field-tab {
-    position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center;
-    gap: .55rem; height: 100%; min-height: 3.2rem; padding: .55rem .85rem;
-    color: #40566a; font-size: .93rem; font-weight: 540; line-height: 1.2;
-}
-.field-tab::before {
-    content: ''; position: absolute; z-index: -1; inset: 0; border-radius: .6rem 0 0 0;
-    clip-path: polygon(0 0,calc(100% - .85rem) 0,100% .85rem,100% 100%,0 100%);
-    background: #eaf0f4;
-}
-.field-tab .icon, .field-formula { flex: none; width: 1.2rem; height: 1.2rem; color: #316769; }
 .field-formula { text-align: center; font: italic 650 1.15rem/1 Georgia,serif; }
-.field-switch label:hover .field-tab::before { background: #dce8ec; }
-.field-switch input:checked + .field-tab { color: white; font-weight: 630; }
-.field-switch input:checked + .field-tab::before { background: var(--navy); }
-.field-switch input:checked + .field-tab :is(.icon,.field-formula) { color: #a7e6dc; }
 .field-switch::after {
     content: ''; position: absolute; pointer-events: none; inset: auto auto 0 0;
     width: calc((100% - .25rem)/2); height: 3px; background: #64c6b8;
 }
 .field-switch:has(input[value="derived"]:checked)::after { transform: translateX(calc(100% + .25rem)); }
-.field-switch input:focus-visible + .field-tab { outline: 2px solid #306db2; outline-offset: 2px; z-index: 1; }
 .field-switch + .dictionary-scroll { border-top-left-radius: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .field-switch::after { transition: transform .22s ease-out; }
-    .field-tab::before { transition: background-color .16s ease-out; }
-}
-@media (max-width: 420px) {
-    .field-tab { gap: .35rem; font-size: .85rem; padding-inline: .45rem; }
-}
-@media (forced-colors: active) {
-    .field-switch input:checked + .field-tab { text-decoration: underline; }
 }
 .visually-hidden, .field-switch input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .dictionary-table { margin: 0; min-width: 39rem; font-size: .89rem; color: var(--charcoal); }

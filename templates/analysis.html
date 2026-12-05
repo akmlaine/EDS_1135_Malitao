@@ -23,7 +23,7 @@
 
     <nav class="report-nav" aria-label="Analysis views">
         {% for target, glyph, label in [('overview','dashboard','Overview'), ('statistics','bars','Statistics'), ('static-charts','analysis','Charts'), ('animations','play','Animations'), ('downloads','download','Data & downloads')] %}
-        <a href="#{{ target }}">{{ icon(glyph) }}{{ label }}</a>
+        <a class="field-tab" href="#{{ target }}">{{ icon(glyph) }}{{ label }}</a>
         {% endfor %}
     </nav>
     {% include "_analysis_overview.html" %}
