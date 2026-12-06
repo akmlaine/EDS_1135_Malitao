@@ -2,7 +2,7 @@
 
 **How often was the next sample cooler, and how quickly did the temperature change between visits?** This Flask research app follows the final effluent outlet at Corby Sewage Treatment Works. Explore the readings, replay sampling visits and download the data behind each chart.
 
-**Alaine Kate Malitao** · BSECE1C · Computer Programming 1 · IND-03
+**Alaine Kate Malitao** · BSECE - 1C · Computer Programming 1 · IND-03
 
 ![Home page of the Corby effluent research app](docs/screenshots/home.jpg)
 
@@ -130,8 +130,3 @@ EDS_1135_Malitao/
 
 ```
 
-## Interface assets
-
-Home, the Dashboard header, Sign In and Create Account use an AI-generated clarifier illustration (`static/images/clarifier-hero.webp`). The sign-out photograph shows clarifiers at the Kailua Regional Wastewater Treatment Plant in Hawaiʻi. The Corby dataset is the source for the research results. The photograph is displayed with a responsive crop. [Wastewater Clarifiers by Roen Wainscoat](https://commons.wikimedia.org/wiki/File:Wastewater_Clarifiers.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-
-The interface bundles Geist Sans and Geist Mono locally from Vercel’s geist 1.9.2 package. Their licence is included in `static/fonts/Geist-LICENSE.txt`. The sidebar and study icons use a local SVG sprite.
